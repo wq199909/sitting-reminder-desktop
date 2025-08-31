@@ -50,7 +50,12 @@
     },
     "bundle": {
       "active": true,
-      "targets": "all",
+      "targets": [
+        "dmg",
+        "app",
+        "msi",
+        "nsis"
+      ],
       "identifier": "com.sittingreminder.app",
       "icon": [
         "icons/32x32.png",
@@ -58,7 +63,37 @@
         "icons/128x128@2x.png",
         "icons/icon.icns",
         "icons/icon.ico"
-      ]
+      ],
+      "category": "Productivity",
+      "shortDescription": "久坐喝水提醒桌面应用",
+      "longDescription": "一个基于 Tauri 的轻量级桌面应用，帮助用户保持健康的工作习惯，主要功能为久坐和喝水提醒。",
+      "externalBin": [],
+      "copyright": "Copyright © 2024 Sitting Reminder. All rights reserved.",
+      "macOS": {
+        "frameworks": [],
+        "minimumSystemVersion": "10.13",
+        "exceptionDomain": "",
+        "signingIdentity": null,
+        "providerShortName": null,
+        "entitlements": null
+      },
+      "windows": {
+        "certificateThumbprint": null,
+        "digestAlgorithm": "sha256",
+        "timestampUrl": "",
+        "tsp": false,
+        "wix": {
+          "language": "zh-CN",
+          "template": "main.wxs",
+          "fragmentPaths": [],
+          "componentGroupRefs": [],
+          "componentRefs": [],
+          "featureGroupRefs": [],
+          "featureRefs": [],
+          "mergeRefs": []
+        },
+        "nsis": {}
+      }
     },
     "security": {
       "csp": null

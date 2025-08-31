@@ -49,12 +49,41 @@ npm run tauri:dev
 
 ### 构建应用
 
+#### 构建当前平台
 ```bash
 # 构建生产版本
 npm run tauri:build
 ```
 
-构建完成后，可执行文件会在 `src-tauri/target/release/bundle/` 目录中。
+#### 多平台构建
+
+支持构建 macOS x86、macOS ARM、Windows 三种目标平台：
+
+```bash
+# 构建特定平台
+npm run tauri:build:mac-x86    # macOS Intel
+npm run tauri:build:mac-arm    # macOS Apple Silicon  
+npm run tauri:build:windows    # Windows
+
+# 构建所有平台
+npm run tauri:build:all
+```
+
+或使用构建脚本：
+```bash
+# macOS/Linux 用户
+./build-all.sh all
+
+# Windows 用户
+.\build-all.ps1 -Target all
+
+# 使用 Makefile
+make build-all
+```
+
+📝 详细的多平台构建指南请参考 [BUILD.md](BUILD.md)
+
+构建完成后，可执行文件会在 `src-tauri/target/*/release/bundle/` 目录中。
 
 ## 📦 项目结构
 

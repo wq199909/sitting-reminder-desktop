@@ -1,0 +1,90 @@
+name: 多平台构建
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: 'macos-latest'
+            args: '--target x86_64-apple-darwin'
+            name: 'macOS-x86_64'
+          - platform: 'macos-latest'
+            args: '--target aarch64-apple-darwin'
+            name: 'macOS-aarch64'
+          - platform: 'windows-latest'
+            args: '--target x86_64-pc-windows-msvc'
+            name: 'Windows-x86_64'
+
+    runs-on: ${{ matrix.platform }}
+    
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: 设置 Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || 'x86_64-pc-windows-msvc' }}
+
+      - name: 安装依赖 (Ubuntu)
+        if: matrix.platform == 'ubuntu-20.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.0-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: 安装前端依赖
+        run: npm ci
+
+      - name: 构建应用
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: '久坐喝水提醒 ${{ github.ref_name }}'
+          releaseBody: |
+            ## 🎉 久坐喝水提醒 ${{ github.ref_name }} 发布
+            
+            ### 📦 下载链接
+            - **macOS (Intel)**: 下载 `.dmg` 文件
+            - **macOS (Apple Silicon)**: 下载 `.dmg` 文件  
+            - **Windows**: 下载 `.msi` 或 `.exe` 文件
+            
+            ### ✨ 主要功能
+            - 🪑 久坐提醒：可自定义间隔时间（15分钟-8小时）
+            - 💧 喝水提醒：可自定义间隔时间（15分钟-8小时）  
+            - 🔔 系统通知：使用原生系统通知 API
+            - 📊 数据统计：查看一周的提醒统计
+            - 🎨 深色模式：支持浅色/深色主题切换
+            - 💾 轻量级：基于 Tauri，包体积约 10MB，内存占用约 30MB
+            
+            ### 🔧 安装说明
+            - **macOS**: 下载 `.dmg` 文件，双击安装
+            - **Windows**: 下载 `.msi` 文件，双击安装
+            
+            ### 📝 更新日志
+            - 请查看 [CHANGELOG.md](CHANGELOG.md) 了解详细更新内容
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            src-tauri/target/*/release/bundle/
+          retention-days: 30
