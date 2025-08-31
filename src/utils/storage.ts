@@ -7,6 +7,7 @@ export const defaultSettings: ReminderSettings = {
   drinkingEnabled: true,
   sittingInterval: 60, // 60分钟
   drinkingInterval: 120, // 120分钟
+  darkMode: 'auto', // 默认跟随系统
 };
 
 export const loadSettings = (): ReminderSettings => {

@@ -1,13 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { TimerState, ReminderSettings } from '../types';
 import { 
-  showNotification, 
+  showInteractiveNotification, 
   getSittingReminders, 
   getDrinkingReminders, 
   getRandomReminder 
 } from '../utils/notifications';
 
-export const useTimer = (settings: ReminderSettings) => {
+export const useTimer = (settings: ReminderSettings, onNotificationResponse?: (title: string, body: string, type: 'sitting' | 'drinking') => void) => {
   const [timerState, setTimerState] = useState<TimerState>({
     sittingTimeLeft: settings.sittingInterval * 60,
     drinkingTimeLeft: settings.drinkingInterval * 60,
@@ -91,7 +91,7 @@ export const useTimer = (settings: ReminderSettings) => {
             if (newState.sittingTimeLeft === 0) {
               const reminder = getRandomReminder(getSittingReminders());
               console.log('久坐提醒触发:', reminder);
-              showNotification('久坐提醒', reminder).then(() => {
+              showInteractiveNotification('久坐提醒', reminder, 'sitting', onNotificationResponse).then(() => {
                 console.log('久坐提醒发送成功');
               }).catch(error => {
                 console.error('久坐提醒发送失败:', error);
@@ -106,7 +106,7 @@ export const useTimer = (settings: ReminderSettings) => {
             if (newState.drinkingTimeLeft === 0) {
               const reminder = getRandomReminder(getDrinkingReminders());
               console.log('喝水提醒触发:', reminder);
-              showNotification('喝水提醒', reminder).then(() => {
+              showInteractiveNotification('喝水提醒', reminder, 'drinking', onNotificationResponse).then(() => {
                 console.log('喝水提醒发送成功');
               }).catch(error => {
                 console.error('喝水提醒发送失败:', error);

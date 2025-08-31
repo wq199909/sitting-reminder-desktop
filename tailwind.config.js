@@ -4,6 +4,7 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  darkMode: 'class', // 启用按类名控制的深色模式
   theme: {
     extend: {
       colors: {

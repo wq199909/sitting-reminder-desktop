@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ReminderSettings } from '../types';
+import { ThemeMode } from '../utils/theme';
 
 interface SettingsPanelProps {
   settings: ReminderSettings;
@@ -29,12 +30,12 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl shadow-xl p-6 w-full max-w-md mx-4">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl p-6 w-full max-w-md mx-4">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold text-gray-800">提醒设置</h2>
+          <h2 className="text-xl font-semibold text-gray-800 dark:text-white">提醒设置</h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-2xl"
+            className="text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100 text-2xl"
           >
             ×
           </button>
@@ -44,7 +45,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
           {/* 久坐提醒设置 */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <label className="flex items-center gap-2 text-gray-700">
+              <label className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
                 <span className="text-xl">🪑</span>
                 久坐提醒
               </label>
@@ -88,7 +89,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
           {/* 喝水提醒设置 */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <label className="flex items-center gap-2 text-gray-700">
+              <label className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
                 <span className="text-xl">💧</span>
                 喝水提醒
               </label>
@@ -128,12 +129,50 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
             )}
           </div>
+
+          {/* 深色模式设置 */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <label className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                <span className="text-xl">🌙</span>
+                深色模式
+              </label>
+            </div>
+            
+            <div className="ml-7">
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { value: 'auto', label: '跟随系统', icon: '🔄' },
+                  { value: 'light', label: '浅色', icon: '☀️' },
+                  { value: 'dark', label: '深色', icon: '🌙' }
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    onClick={() => setLocalSettings(prev => ({ 
+                      ...prev, 
+                      darkMode: option.value as ThemeMode
+                    }))}
+                    className={`p-2 rounded-lg text-sm transition-colors ${
+                      localSettings.darkMode === option.value
+                        ? 'bg-primary-500 text-white'
+                        : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                    }`}
+                  >
+                    <div className="text-center">
+                      <div className="text-lg mb-1">{option.icon}</div>
+                      <div>{option.label}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="flex gap-3 mt-8">
           <button
             onClick={onClose}
-            className="flex-1 px-4 py-2 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+            className="flex-1 px-4 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors"
           >
             取消
           </button>

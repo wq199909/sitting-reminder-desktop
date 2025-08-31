@@ -1,5 +1,7 @@
 import { invoke } from '@tauri-apps/api/tauri';
 import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/api/notification';
+import { NotificationAction } from '../types';
+import { recordAction } from './stats';
 
 export const requestNotificationPermission = async (): Promise<boolean> => {
   console.log('=== 检查通知权限 ===');
@@ -122,4 +124,57 @@ export const getDrinkingReminders = (): string[] => [
 
 export const getRandomReminder = (reminders: string[]): string => {
   return reminders[Math.floor(Math.random() * reminders.length)];
+};
+
+// 处理通知动作
+export const handleNotificationAction = (action: NotificationAction): void => {
+  console.log(`用户选择了动作: ${action}`);
+  
+  switch (action) {
+    case 'complete':
+      recordAction('complete');
+      console.log('已标记为完成');
+      break;
+    case 'snooze':
+      recordAction('snooze');
+      console.log('已设置稍后提醒');
+      // 可以在这里设置一个短时间的重新提醒
+      break;
+    case 'dismiss':
+      console.log('已忽略提醒');
+      break;
+  }
+};
+
+// 显示带快捷操作的通知（目前在Tauri中通知API有限，主要记录统计）
+export const showInteractiveNotification = async (
+  title: string, 
+  body: string, 
+  type: 'sitting' | 'drinking',
+  onShowResponseDialog?: (title: string, body: string, type: 'sitting' | 'drinking') => void
+): Promise<void> => {
+  // 记录提醒触发
+  const { recordReminder } = await import('./stats');
+  recordReminder(type);
+  
+  // 发送系统通知
+  await showNotification(title, body);
+  
+  // 显示应用内响应弹窗（如果提供了回调函数）
+  if (onShowResponseDialog) {
+    onShowResponseDialog(title, body, type);
+  }
+  
+  console.log(`已发送${type === 'sitting' ? '久坐' : '喝水'}提醒通知`);
+};
+
+// 延迟提醒功能
+export const snoozeReminder = (minutes: number = 10): Promise<void> => {
+  return new Promise((resolve) => {
+    console.log(`设置${minutes}分钟后重新提醒`);
+    setTimeout(() => {
+      console.log('稍后提醒时间到了');
+      resolve();
+    }, minutes * 60 * 1000);
+  });
 };
