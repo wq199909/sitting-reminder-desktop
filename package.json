@@ -13,7 +13,7 @@
     "tauri:build": "tauri build",
     "tauri:build:mac-x86": "tauri build --target x86_64-apple-darwin",
     "tauri:build:mac-arm": "tauri build --target aarch64-apple-darwin",
-    "tauri:build:windows": "tauri build --target x86_64-pc-windows-msvc",
+    "tauri:build:windows": "tauri build --target x86_64-pc-windows-gnu",
     "tauri:build:all": "npm run tauri:build:mac-x86 && npm run tauri:build:mac-arm && npm run tauri:build:windows"
   },
   "dependencies": {

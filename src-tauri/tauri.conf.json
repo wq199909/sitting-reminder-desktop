@@ -52,9 +52,7 @@
       "active": true,
       "targets": [
         "dmg",
-        "app",
-        "msi",
-        "nsis"
+        "app"
       ],
       "identifier": "com.sittingreminder.app",
       "icon": [
