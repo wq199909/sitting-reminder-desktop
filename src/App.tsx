@@ -1,16 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/tauri';
 import TimerDisplay from './components/TimerDisplay';
 import SettingsPanel from './components/SettingsPanel';
 import { useTimer } from './hooks/useTimer';
 import { loadSettings, saveSettings } from './utils/storage';
-import { requestNotificationPermission } from './utils/notifications';
+import { requestNotificationPermission, showNotification } from './utils/notifications';
 import { ReminderSettings } from './types';
 
 function App() {
   const [settings, setSettings] = useState<ReminderSettings>(loadSettings());
   const [showSettings, setShowSettings] = useState(false);
-  const [notificationPermission, setNotificationPermission] = useState(true); // Tauri 默认有权限
   
   const {
     timerState,
@@ -24,8 +23,7 @@ function App() {
   // 初始化通知权限
   useEffect(() => {
     const initNotifications = async () => {
-      const hasPermission = await requestNotificationPermission();
-      setNotificationPermission(hasPermission);
+      await requestNotificationPermission();
     };
     initNotifications();
   }, []);
@@ -33,6 +31,28 @@ function App() {
   const handleSettingsChange = (newSettings: ReminderSettings) => {
     setSettings(newSettings);
     saveSettings(newSettings);
+  };
+
+  const testNotification = async () => {
+    console.log('=== 测试通知按钮被点击 ===');
+    console.log('当前时间:', new Date().toLocaleTimeString());
+    
+    try {
+      console.log('开始调用showNotification函数...');
+      console.log('通知内容: 标题="测试通知", 内容="这是一个测试通知，如果您看到了，说明通知功能正常！"');
+      
+      const result = await showNotification('测试通知', '这是一个测试通知，如果您看到了，说明通知功能正常！');
+      console.log('showNotification调用完成, 返回结果:', result);
+      
+      // 给用户提示
+      alert('✅ 通知发送完成！\n\n如果您没有看到系统通知，请检查：\n\n1️⃣ 系统设置 → 通知与专注模式\n2️⃣ 确保应用有通知权限\n3️⃣ 检查是否开启了勿扰模式\n4️⃣ 检查通知中心设置\n\n更多详情请查看控制台日志。');
+    } catch (error) {
+      console.error('测试通知失败:', error);
+      console.error('错误堆栈:', (error as Error).stack);
+      alert('❌ 通知测试失败！\n\n错误信息: ' + ((error as Error)?.message || error) + '\n\n请查看控制台获取更多详情。');
+    }
+    
+    console.log('=== 测试通知函数执行完成 ===');
   };
 
   const toggleTimer = () => {
@@ -84,6 +104,17 @@ function App() {
                 className="px-4 py-2 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
               >
                 🔄 重置全部
+              </button>
+
+              <button
+                onClick={(e) => {
+                  console.log('按钮点击事件触发', e);
+                  testNotification();
+                }}
+                className="px-4 py-2 text-gray-600 bg-yellow-100 hover:bg-yellow-200 rounded-lg transition-colors"
+                title="测试通知功能"
+              >
+                🔔 测试通知
               </button>
 
               <button

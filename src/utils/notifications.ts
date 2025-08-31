@@ -1,15 +1,106 @@
 import { invoke } from '@tauri-apps/api/tauri';
+import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/api/notification';
 
 export const requestNotificationPermission = async (): Promise<boolean> => {
-  // Tauri 中通知权限由系统管理，默认已授权
-  return true;
+  console.log('=== 检查通知权限 ===');
+  try {
+    let permissionGranted = await isPermissionGranted();
+    console.log('当前权限状态:', permissionGranted);
+    
+    if (!permissionGranted) {
+      console.log('权限未授予，正在请求权限...');
+      const permission = await requestPermission();
+      console.log('请求权限结果:', permission);
+      permissionGranted = permission === 'granted';
+      
+      if (!permissionGranted) {
+        console.warn('⚠️ 通知权限被拒绝！请在系统设置中手动开启通知权限');
+        alert('⚠️ 通知权限被拒绝！\n\n请按以下步骤开启通知权限：\n1. 打开系统设置\n2. 进入"通知与专注模式"\n3. 找到"久坐喝水提醒"应用\n4. 开启"允许通知"');
+      }
+    } else {
+      console.log('✅ 通知权限已授予');
+    }
+    
+    return permissionGranted;
+  } catch (error) {
+    console.error('权限检查失败:', error);
+    return false; // 发生错误时返回false更安全
+  }
 };
 
 export const showNotification = async (title: string, body: string): Promise<void> => {
+  console.log('=== showNotification函数开始执行 ===');
+  console.log('输入参数:', { title, body });
+  console.log('当前时间:', new Date().toLocaleTimeString());
+  
+  // 检查参数是否有效
+  if (!title || !body) {
+    throw new Error('标题和内容不能为空');
+  }
+  
+  // 检查通知权限
+  console.log('检查通知权限...');
+  const hasPermission = await requestNotificationPermission();
+  console.log('权限检查结果:', hasPermission);
+  
+  if (!hasPermission) {
+    throw new Error('通知权限未授予，无法发送通知');
+  }
+  
+  console.log('参数验证通过，开始发送通知...');
+  
   try {
-    await invoke('show_notification', { title, body });
+    // 方式1: 使用Tauri内置的通知API
+    console.log('方式1: 尝试使用Tauri原生通知API');
+    console.log('调用sendNotification前...');
+    
+    const notificationOptions = { title, body };
+    console.log('通知选项:', notificationOptions);
+    
+    const result = await sendNotification(notificationOptions);
+    console.log('sendNotification调用结果:', result);
+    
+    // 即使返回 undefined，也等待一下看是否有异常
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
+    console.log('原生通知发送完成 - 如果您没有看到通知，请检查系统通知设置');
+    
+    // 在macOS上还需要检查勿扰模式
+    console.log('⚠️ 提示：如果没有看到通知，请检查：');
+    console.log('1. 系统设置 -> 通知与专注模式 -> 确保应用有通知权限');
+    console.log('2. 检查是否开启了勿扰模式');
+    console.log('3. 检查通知中心是否已禁用通知');
+    
+    return; // 成功则直接返回
   } catch (error) {
-    console.error('显示通知失败:', error);
+    console.error('原生通知失败:', error);
+    console.error('错误类型:', typeof error);
+    console.error('错误消息:', (error as Error)?.message);
+    console.error('错误堆栈:', (error as Error)?.stack);
+    
+    try {
+      // 方式2: 使用自定义的Rust命令
+      console.log('方式2: 尝试使用自定义Rust命令');
+      console.log('调用invoke前...');
+      
+      const invokeResult = await invoke('show_notification', { title, body });
+      console.log('invoke调用结果:', invokeResult);
+      console.log('自定义命令发送成功');
+      return; // 成功则直接返回
+    } catch (rustError) {
+      console.error('自定义命令也失败:', rustError);
+      console.error('Rust错误类型:', typeof rustError);
+      console.error('Rust错误消息:', (rustError as Error)?.message);
+      console.error('Rust错误堆栈:', (rustError as Error)?.stack);
+      
+      const errorMessage = `所有通知方式都失败: 
+原生API错误: ${(error as Error)?.message || error}
+Rust命令错误: ${(rustError as Error)?.message || rustError}`;
+      console.error('最终错误消息:', errorMessage);
+      throw new Error(errorMessage);
+    }
+  } finally {
+    console.log('=== showNotification函数执行完成 ===');
   }
 };
 

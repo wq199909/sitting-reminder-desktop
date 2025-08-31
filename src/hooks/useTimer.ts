@@ -14,7 +14,7 @@ export const useTimer = (settings: ReminderSettings) => {
     isRunning: false,
   });
 
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<number | null>(null);
   const lastActiveRef = useRef<number>(Date.now());
 
   const startTimer = () => {
@@ -90,7 +90,12 @@ export const useTimer = (settings: ReminderSettings) => {
             newState.sittingTimeLeft -= 1;
             if (newState.sittingTimeLeft === 0) {
               const reminder = getRandomReminder(getSittingReminders());
-              showNotification('久坐提醒', reminder); // 使用 async 函数，但不等待
+              console.log('久坐提醒触发:', reminder);
+              showNotification('久坐提醒', reminder).then(() => {
+                console.log('久坐提醒发送成功');
+              }).catch(error => {
+                console.error('久坐提醒发送失败:', error);
+              });
               newState.sittingTimeLeft = settings.sittingInterval * 60; // 重置计时器
             }
           }
@@ -100,7 +105,12 @@ export const useTimer = (settings: ReminderSettings) => {
             newState.drinkingTimeLeft -= 1;
             if (newState.drinkingTimeLeft === 0) {
               const reminder = getRandomReminder(getDrinkingReminders());
-              showNotification('喝水提醒', reminder); // 使用 async 函数，但不等待
+              console.log('喝水提醒触发:', reminder);
+              showNotification('喝水提醒', reminder).then(() => {
+                console.log('喝水提醒发送成功');
+              }).catch(error => {
+                console.error('喝水提醒发送失败:', error);
+              });
               newState.drinkingTimeLeft = settings.drinkingInterval * 60; // 重置计时器
             }
           }
