@@ -4,7 +4,7 @@ import TimerDisplay from './components/TimerDisplay';
 import SettingsPanel from './components/SettingsPanel';
 import WeeklyStatsPanel from './components/WeeklyStatsPanel';
 import NotificationResponse from './components/NotificationResponse';
-import { useTimer } from './hooks/useTimer';
+import { useBackgroundTimer } from './hooks/useBackgroundTimer';
 import { loadSettings, saveSettings } from './utils/storage';
 import { requestNotificationPermission, showNotification, handleNotificationAction } from './utils/notifications';
 import { getWeeklyStats, getTodayStats, cleanupOldStats } from './utils/stats';
@@ -32,7 +32,10 @@ function App() {
     
     // 将窗口置于前台（如果窗口被最小化了）
     try {
-      invoke('restore_from_tray');
+      invoke('restore_from_tray').then(() => {
+        // 恢复窗口后同步计时器状态
+        syncTimerState();
+      });
     } catch (error) {
       console.error('无法恢复窗口:', error);
     }
@@ -45,7 +48,8 @@ function App() {
     resetSittingTimer,
     resetDrinkingTimer,
     resetAllTimers,
-  } = useTimer(settings, handleNotificationResponse);
+    syncTimerState,
+  } = useBackgroundTimer(settings, handleNotificationResponse);
 
   // 初始化通知权限
   useEffect(() => {
@@ -77,6 +81,20 @@ function App() {
     // 加载今日统计
     getTodayStats();
   }, []);
+
+  // 窗口可见性变化时同步计时器状态
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        // 窗口重新可见时同步后台计时器状态
+        console.log('窗口重新可见，同步计时器状态...');
+        syncTimerState();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [syncTimerState]);
 
   const handleSettingsChange = (newSettings: ReminderSettings) => {
     setSettings(newSettings);
