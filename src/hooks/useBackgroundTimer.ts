@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/tauri';
 import { listen } from '@tauri-apps/api/event';
 import { TimerState, ReminderSettings } from '../types';
-import { recordReminder } from '../utils/stats';
+import { recordReminderSafely } from '../utils/stats';
 
 export const useBackgroundTimer = (
   settings: ReminderSettings, 
@@ -15,6 +15,12 @@ export const useBackgroundTimer = (
   });
 
   const isInitializedRef = useRef(false);
+  const onNotificationResponseRef = useRef(onNotificationResponse);
+  
+  // 使用ref保存回调函数，避免重复设置事件监听器
+  useEffect(() => {
+    onNotificationResponseRef.current = onNotificationResponse;
+  }, [onNotificationResponse]);
 
   // 监听后台计时器事件
   useEffect(() => {
@@ -36,10 +42,10 @@ export const useBackgroundTimer = (
       // 监听久坐提醒
       const unlistenSittingReminder = await listen('sitting-reminder', () => {
         console.log('收到久坐提醒事件');
-        recordReminder('sitting');
+        recordReminderSafely('sitting');
         
-        if (onNotificationResponse) {
-          onNotificationResponse(
+        if (onNotificationResponseRef.current) {
+          onNotificationResponseRef.current(
             '久坐提醒', 
             '起来走走吧，别让腰椎替你加班！🚶‍♂️', 
             'sitting'
@@ -50,10 +56,10 @@ export const useBackgroundTimer = (
       // 监听喝水提醒
       const unlistenDrinkingReminder = await listen('drinking-reminder', () => {
         console.log('收到喝水提醒事件');
-        recordReminder('drinking');
+        recordReminderSafely('drinking');
         
-        if (onNotificationResponse) {
-          onNotificationResponse(
+        if (onNotificationResponseRef.current) {
+          onNotificationResponseRef.current(
             '喝水提醒', 
             '喝口水，代码不会跑～💧', 
             'drinking'
@@ -74,7 +80,7 @@ export const useBackgroundTimer = (
         if (cleanup) cleanup();
       };
     });
-  }, [onNotificationResponse]);
+  }, []); // 移除依赖项，避免重复设置事件监听器
 
   // 同步获取后台计时器状态
   const syncTimerState = async () => {

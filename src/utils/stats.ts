@@ -123,3 +123,37 @@ export const cleanupOldStats = (): void => {
   
   keysToRemove.forEach(key => localStorage.removeItem(key));
 };
+
+// 修复重复计数问题 - 为每种提醒类型单独设置冷却机制
+let lastRecordTime: { [key: string]: number } = {};
+const RECORD_COOLDOWN = 2000; // 2秒冷却时间，防止同一类型提醒的重复触发
+
+export const recordReminderSafely = (type: 'sitting' | 'drinking'): void => {
+  const now = Date.now();
+  const lastTime = lastRecordTime[type] || 0;
+  
+  // 检查该类型提醒的冷却时间，防止同一类型的重复记录
+  if (now - lastTime < RECORD_COOLDOWN) {
+    console.warn(`防止重复记录 ${type} 提醒，距离上次记录仅 ${now - lastTime}ms`);
+    return;
+  }
+  
+  try {
+    const stats = getTodayStats();
+    const beforeCount = type === 'sitting' ? stats.sittingReminders : stats.drinkingReminders;
+    
+    if (type === 'sitting') {
+      stats.sittingReminders++;
+    } else {
+      stats.drinkingReminders++;
+    }
+    
+    saveTodayStats(stats);
+    lastRecordTime[type] = now;
+    
+    const afterCount = type === 'sitting' ? stats.sittingReminders : stats.drinkingReminders;
+    console.log(`成功记录 ${type} 提醒: ${beforeCount} -> ${afterCount}`);
+  } catch (error) {
+    console.error(`记录 ${type} 提醒失败:`, error);
+  }
+};

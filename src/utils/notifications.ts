@@ -153,9 +153,7 @@ export const showInteractiveNotification = async (
   type: 'sitting' | 'drinking',
   onShowResponseDialog?: (title: string, body: string, type: 'sitting' | 'drinking') => void
 ): Promise<void> => {
-  // 记录提醒触发
-  const { recordReminder } = await import('./stats');
-  recordReminder(type);
+  // 注意：统计记录现在由后台事件监听器负责，避免重复计数
   
   // 发送系统通知
   await showNotification(title, body);
