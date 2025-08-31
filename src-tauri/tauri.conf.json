@@ -78,12 +78,6 @@
         "skipTaskbar": false,
         "fileDropEnabled": false
       }
-    ],
-    "systemTray": {
-      "iconPath": "icons/icon.png",
-      "iconAsTemplate": true,
-      "menuOnLeftClick": false,
-      "tooltip": "久坐喝水提醒"
-    }
+    ]
   }
 }

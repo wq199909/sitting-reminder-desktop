@@ -2,8 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use tauri::{
-    api::notification::Notification, AppHandle, CustomMenuItem, Manager, SystemTray,
-    SystemTrayEvent, SystemTrayMenu, SystemTrayMenuItem, Window,
+    api::notification::Notification, AppHandle, Manager, Window,
 };
 
 // Tauri commands
@@ -37,55 +36,11 @@ fn restore_from_tray(window: Window) {
     let _ = window.set_focus();
 }
 
-fn create_system_tray() -> SystemTray {
-    let quit = CustomMenuItem::new("quit".to_string(), "退出");
-    let show = CustomMenuItem::new("show".to_string(), "显示");
-    let hide = CustomMenuItem::new("hide".to_string(), "隐藏");
-    
-    let tray_menu = SystemTrayMenu::new()
-        .add_item(show)
-        .add_item(hide)
-        .add_native_item(SystemTrayMenuItem::Separator)
-        .add_item(quit);
-    
-    SystemTray::new().with_menu(tray_menu)
-}
-
-fn handle_system_tray_event(app: &AppHandle, event: SystemTrayEvent) {
-    match event {
-        SystemTrayEvent::LeftClick {
-            position: _,
-            size: _,
-            ..
-        } => {
-            let window = app.get_window("main").unwrap();
-            toggle_window_visibility(window);
-        }
-        SystemTrayEvent::MenuItemClick { id, .. } => match id.as_str() {
-            "quit" => {
-                std::process::exit(0);
-            }
-            "show" => {
-                let window = app.get_window("main").unwrap();
-                restore_from_tray(window);
-            }
-            "hide" => {
-                let window = app.get_window("main").unwrap();
-                minimize_to_tray(window);
-            }
-            _ => {}
-        },
-        _ => {}
-    }
-}
-
 fn main() {
     tauri::Builder::default()
-        .system_tray(create_system_tray())
-        .on_system_tray_event(handle_system_tray_event)
         .on_window_event(|event| match event.event() {
             tauri::WindowEvent::CloseRequested { api, .. } => {
-                // 阻止窗口关闭，改为隐藏到系统托盘
+                // 阻止窗口关闭，改为隐藏窗口
                 event.window().hide().unwrap();
                 api.prevent_close();
             }
